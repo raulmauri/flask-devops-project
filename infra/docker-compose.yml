@@ -1,0 +1,62 @@
+version: "3.8"
+
+services:
+  app:
+    image: project-flask:latest
+    restart: unless-stopped
+    networks: [web]
+
+  app2:
+    image: project-flask:latest
+    restart: unless-stopped
+    networks: [web]
+
+  nginx:
+    image: nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+    depends_on: [app, app2]
+    networks: [web]
+
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    networks: [obs]
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+    networks: [obs]
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.9.0
+    environment:
+      - discovery.type=single-node
+    ports:
+      - "9200:9200"
+    networks: [obs]
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.9.0
+    ports:
+      - "5601:5601"
+    depends_on: [elasticsearch]
+    networks: [obs]
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.9.0
+    user: root
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers
+      - ./elk/filebeat.yml:/usr/share/filebeat/filebeat.yml
+    networks: [obs]
+
+networks:
+  web:
+  obs:

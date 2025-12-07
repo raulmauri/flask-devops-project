@@ -1,0 +1,48 @@
+name: CI/CD DevOps Project
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build image
+      run: docker build -t project-flask:${{ github.sha }} ./app
+
+    - name: Trivy Scan
+      uses: aquasecurity/trivy-action@master
+      with:
+        image-ref: project-flask:${{ github.sha }}
+        severity: CRITICAL
+        exit-code: 1
+
+    - name: Save image
+      run: docker save project-flask:${{ github.sha }} | gzip > image.tar.gz
+
+    - name: Copy to local host
+      uses: appleboy/scp-action@master
+      with:
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USER }}
+        key: ${{ secrets.SSH_KEY }}
+        source: image.tar.gz
+        target: /tmp
+
+    - name: Deploy local
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USER }}
+        key: ${{ secrets.SSH_KEY }}
+        script: |
+          docker load < /tmp/image.tar.gz
+          docker tag project-flask:${{ github.sha }} project-flask:latest
+          docker-compose -f /opt/project/infra/docker-compose.yml up -d
+
+    - name: Smoke test
+      run: curl http://${{ secrets.SSH_HOST }}
