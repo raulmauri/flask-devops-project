@@ -8,22 +8,26 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
+    #  copiapos los archvos necesarios para construir la imagen y desplegarla
     steps:
     - uses: actions/checkout@v4
 
+    #construimos la imagen
     - name: Build image
       run: docker build -t project-flask:${{ github.sha }} ./app
 
+    # Escaneo de filesystem/dependencias locales
     - name: Run Trivy vulnerability scan (filesystem)
       uses: aquasecurity/trivy-action@master
       with:
         scan-type: fs
-        dir: ./app
+        input: ./app
         format: json
         output: trivy-filesystem-report.json
         severity: CRITICAL,HIGH
         exit-code: 1
 
+    # Escaneo de vulnerabilidades de la imagen Docker
     - name: Run Trivy vulnerability scan (image)
       uses: aquasecurity/trivy-action@master
       with:
@@ -31,28 +35,41 @@ jobs:
         severity: CRITICAL
         exit-code: 1
 
+    # Subir reportes como artefactos
+    - name: Upload Trivy reports
+      uses: actions/upload-artifact@v3
+      with:
+        name: trivy-reports
+        path: |
+          trivy-image-report.json
+          trivy-filesystem-report.json
+
+    # Guardar la imagen en un archivo comprimido
     - name: Save image
       run: docker save project-flask:${{ github.sha }} | gzip > image.tar.gz
 
-    - name: Copy to local host
-      uses: appleboy/scp-action@master
-      with:
-        host: ${{ secrets.SSH_HOST }}
-        username: ${{ secrets.SSH_USER }}
-        key: ${{ secrets.SSH_KEY }}
-        source: image.tar.gz
-        target: /tmp
+    # # Copiar la imagen al servidor remoto
+    # - name: Copy to local host
+    #   uses: appleboy/scp-action@master
+    #   with:
+    #     host: ${{ secrets.SSH_HOST }}
+    #     username: ${{ secrets.SSH_USER }}
+    #     key: ${{ secrets.SSH_KEY }}
+    #     source: image.tar.gz
+    #     target: /tmp
 
-    - name: Deploy local
-      uses: appleboy/ssh-action@master
-      with:
-        host: ${{ secrets.SSH_HOST }}
-        username: ${{ secrets.SSH_USER }}
-        key: ${{ secrets.SSH_KEY }}
-        script: |
-          docker load < /tmp/image.tar.gz
-          docker tag project-flask:${{ github.sha }} project-flask:latest
-          docker-compose -f /opt/project/infra/docker-compose.yml up -d
+    # # Desplegar la imagen en el servidor remoto
+    # - name: Deploy local
+    #   uses: appleboy/ssh-action@master
+    #   with:
+    #     host: ${{ secrets.SSH_HOST }}
+    #     username: ${{ secrets.SSH_USER }}
+    #     key: ${{ secrets.SSH_KEY }}
+    #     script: |
+    #       docker load < /tmp/image.tar.gz
+    #       docker tag project-flask:${{ github.sha }} project-flask:latest
+    #       docker-compose -f /opt/project/infra/docker-compose.yml up -d
 
-    - name: Smoke test
-      run: curl http://${{ secrets.SSH_HOST }}
+    #  # Smoke test para verificar despliegue
+    # - name: Smoke test
+    #   run: curl http://${{ secrets.SSH_HOST }}
