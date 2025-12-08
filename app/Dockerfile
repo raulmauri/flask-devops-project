@@ -1,10 +1,17 @@
 FROM python:3.10-slim
 
+# Crear usuario no root
+RUN useradd -m appuser
+
 WORKDIR /app
+
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+
+# Cambiar a usuario no privilegiado
+USER appuser
 
 EXPOSE 5000
 

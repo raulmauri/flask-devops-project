@@ -8,68 +8,69 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
-    #  copiapos los archvos necesarios para construir la imagen y desplegarla
     steps:
     - uses: actions/checkout@v4
 
-    #construimos la imagen
-    - name: Build image
-      run: docker build -t project-flask:${{ github.sha }} ./app
+    # 1️⃣ Versionado automático
+    - name: Set version
+      run: |
+        VERSION=$(date +'%Y.%m.%d.%H%M')
+        echo "VERSION=$VERSION" >> $GITHUB_ENV
 
-    # Escaneo de filesystem/dependencias locales
-    - name: Run Trivy vulnerability scan (filesystem)
+    # 2️⃣ Build Docker image
+    - name: Build Docker image
+      run: docker build -t project-flask:${{ env.VERSION }} ./app
+
+    - name: Tag latest
+      run: docker tag project-flask:${{ env.VERSION }} project-flask:latest
+
+    # 3️⃣ Run tests
+    - name: Run tests
+      run: pytest ./tests
+
+    # 4️⃣ Security scan with Trivy
+    - name: Scan Docker image with Trivy
       uses: aquasecurity/trivy-action@master
       with:
-        scan-type: fs
-        input: ./app
+        image-ref: project-flask:${{ env.VERSION }}
         format: json
-        output: trivy-filesystem-report.json
+        output: trivy-image-report.json
         severity: CRITICAL,HIGH
         exit-code: 1
 
-    # Escaneo de vulnerabilidades de la imagen Docker
-    - name: Run Trivy vulnerability scan (image)
-      uses: aquasecurity/trivy-action@master
+    # 5️⃣ Upload security report
+    - name: Upload Trivy report
+      uses: actions/upload-artifact@v3
       with:
-        image-ref: project-flask:${{ github.sha }}
-        severity: CRITICAL
-        exit-code: 1
+        name: trivy-report
+        path: trivy-image-report.json
 
-    # Subir reportes como artefactos
-    - name: Upload Trivy reports
-      uses: actions/upload-artifact@v4
+    # 6️⃣ Save Docker image
+    - name: Save Docker image
+      run: docker save project-flask:${{ env.VERSION }} | gzip > image.tar.gz
+
+    # 7️⃣ Copy image to remote host
+    - name: Copy Docker image to remote host
+      uses: appleboy/scp-action@master
       with:
-        name: trivy-reports
-        path: |
-          trivy-image-report.json
-          trivy-filesystem-report.json
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USER }}
+        key: ${{ secrets.SSH_KEY }}
+        source: image.tar.gz
+        target: /tmp
 
-    # Guardar la imagen en un archivo comprimido
-    - name: Save image
-      run: docker save project-flask:${{ github.sha }} | gzip > image.tar.gz
+    # 8️⃣ Deploy on remote host
+    - name: Deploy on remote host
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USER }}
+        key: ${{ secrets.SSH_KEY }}
+        script: |
+          docker load < /tmp/image.tar.gz
+          docker tag project-flask:${{ env.VERSION }} project-flask:latest
+          docker-compose -f /opt/project/infra/docker-compose.yml up -d
 
-    # # Copiar la imagen al servidor remoto
-    # - name: Copy to local host
-    #   uses: appleboy/scp-action@master
-    #   with:
-    #     host: ${{ secrets.SSH_HOST }}
-    #     username: ${{ secrets.SSH_USER }}
-    #     key: ${{ secrets.SSH_KEY }}
-    #     source: image.tar.gz
-    #     target: /tmp
-
-    # # Desplegar la imagen en el servidor remoto
-    # - name: Deploy local
-    #   uses: appleboy/ssh-action@master
-    #   with:
-    #     host: ${{ secrets.SSH_HOST }}
-    #     username: ${{ secrets.SSH_USER }}
-    #     key: ${{ secrets.SSH_KEY }}
-    #     script: |
-    #       docker load < /tmp/image.tar.gz
-    #       docker tag project-flask:${{ github.sha }} project-flask:latest
-    #       docker-compose -f /opt/project/infra/docker-compose.yml up -d
-
-    #  # Smoke test para verificar despliegue
-    # - name: Smoke test
-    #   run: curl http://${{ secrets.SSH_HOST }}
+    # 9️⃣ Smoke test
+    - name: Smoke test
+      run: curl http://${{ secrets.SSH_HOST }}

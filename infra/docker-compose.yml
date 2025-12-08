@@ -4,6 +4,9 @@ services:
   app:
     image: project-flask:latest
     container_name: app
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     expose:
       - "5000"
@@ -13,6 +16,9 @@ services:
     image: project-flask:latest
     container_name: app2
     restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
     expose:
       - "5000"
     networks: [web, obs]
