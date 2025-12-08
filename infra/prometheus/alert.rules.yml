@@ -1,0 +1,19 @@
+groups:
+- name: flask-alerts
+  rules:
+  - alert: FlaskAppDown
+    expr: up{job="flask-app"} == 0
+    for: 30s
+    labels:
+      severity: critical
+    annotations:
+      summary: "Flask app caída"
+      description: "La aplicación Flask no responde"
+  - alert: HighCPUUsage
+    expr: rate(node_cpu_seconds_total{mode!="idle"}[1m]) > 0.8
+    for: 1m
+    labels:
+      severity: warning
+    annotations:
+      summary: "CPU alta"
+      description: "Uso de CPU mayor al 80%"

@@ -1,74 +1,74 @@
-Title
-===
-Abstract:xxx
-## Papar Information
-- Title:  `paper name`
-- Authors:  `A`,`B`,`C`
-- Preprint: [https://arxiv.org/abs/xx]()
-- Full-preprint: [paper position]()
-- Video: [video position]()
 
-## Install & Dependence
-- python
-- pytorch
-- numpy
+# ARQUITECTURA
 
-## Dataset Preparation
-| Dataset | Download |
-| ---     | ---   |
-| dataset-A | [download]() |
-| dataset-B | [download]() |
-| dataset-C | [download]() |
-
-## Use
-- for train
-  ```
-  python train.py
-  ```
-- for test
-  ```
-  python test.py
-  ```
-## Pretrained model
-| Model | Download |
-| ---     | ---   |
-| Model-1 | [download]() |
-| Model-2 | [download]() |
-| Model-3 | [download]() |
+┌──────────────────────────┐
+│      GitHub Actions       │
+│  - build Docker image     │
+│  - Trivy scan             │
+│  - versionado (SHA)       │
+│  - deploy por SSH         │
+└───────────┬──────────────┘
+            │
+            ▼
+┌──────────────────────────────────────────────┐
+│           HOST LOCAL (Docker Compose)         │
+│                                              │
+│  [NGINX]  →  [Flask x2]                       │
+│                ├─ logs → Filebeat → ELK       │
+│                ├─ metrics → Prometheus        │
+│                └─ healthchecks                │
+│                                              │
+│  Prometheus + Grafana (alertas)               │
+│  Elasticsearch + Kibana (logs)                │
+│  Vault (secrets)                              │
+└──────────────────────────────────────────────┘
 
 
-## Directory Hierarchy
-```
-|—— .github
-|    |—— workflows
-|—— app
-|—— infra
-```
-## Code Details
-### Tested Platform
-- software
-  ```
-  OS: Debian unstable (May 2021), Ubuntu LTS
-  Python: 3.8.5 (anaconda)
-  PyTorch: 1.7.1, 1.8.1
-  ```
-- hardware
-  ```
-  CPU: Intel Xeon 6226R
-  GPU: Nvidia RTX3090 (24GB)
-  ```
-### Hyper parameters
-```
-```
-## References
-- [paper-1]()
-- [paper-2]()
-- [code-1](https://github.com)
-- [code-2](https://github.com)
-  
-## License
+# ESTRUCTURA COMPLETA DEL REPOSITORIO
 
-## Citing
-If you use xxx,please use the following BibTeX entry.
-```
-```
+flask-devops-project/
+├── app/
+│   ├── app.py
+│   ├── requirements.txt
+│   └── Dockerfile
+│
+├── infra/
+│   ├── docker-compose.yml
+│   ├── nginx/nginx.conf
+│   ├── prometheus/prometheus.yml
+│   ├── elk/filebeat.yml
+│
+├── .github/workflows/
+│   └── ci-cd.yml
+│
+├── docs/
+│   ├── architecture.md
+│   ├── deploy.md
+│   └── evidences.md
+│
+└── README.md
+
+
+
+# Plataforma Local DevOps – Flask
+
+Este proyecto implementa una plataforma local de CI/CD, observabilidad y seguridad
+utilizando Flask, Docker, Docker Compose y GitHub Actions.
+
+## CI/CD
+GitHub Actions se utiliza exclusivamente como orquestador del pipeline.
+La aplicación y todos los servicios se ejecutan íntegramente en infraestructura local.
+
+## Observabilidad
+- Logs: ELK
+- Métricas: Prometheus + Grafana
+- Alertas: Prometheus
+
+## Seguridad
+- Escaneo automático con Trivy
+- Gestión de secretos sin credenciales en el repositorio
+- Hardening básico de contenedores
+
+## Ejecución
+```bash
+docker-compose up -d
