@@ -3,6 +3,10 @@ name: CI/CD DevOps Project
 on:
   push:
     branches: [ main ]
+  # También puedes lanzar releases con tags
+  # push:
+  #   tags:
+  #     - 'v*'
 
 jobs:
   deploy:
@@ -11,7 +15,7 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    # 1️⃣ Versionado automático
+    # 1️⃣ Versionado automático (opcional si no usas tags manuales)
     - name: Set version
       run: |
         VERSION=$(date +'%Y.%m.%d.%H%M')
@@ -25,8 +29,8 @@ jobs:
       run: docker tag project-flask:${{ env.VERSION }} project-flask:latest
 
     # 3️⃣ Run tests
-  #  - name: Run tests
-  #    run: pytest ./tests
+    - name: Run tests
+      run: pytest ./tests
 
     # 4️⃣ Security scan with Trivy
     - name: Scan Docker image with Trivy
@@ -38,9 +42,9 @@ jobs:
         severity: CRITICAL,HIGH
         exit-code: 1
 
-    # 5️⃣ Upload security report
+    # 5️⃣ Upload Trivy report
     - name: Upload Trivy report
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v3
       with:
         name: trivy-report
         path: trivy-image-report.json
@@ -49,7 +53,35 @@ jobs:
     - name: Save Docker image
       run: docker save project-flask:${{ env.VERSION }} | gzip > image.tar.gz
 
-    # # 7️⃣ Copy image to remote host
+    # 7️⃣ Create zip of project for GitHub Release
+    - name: Create project archive
+      run: |
+        zip -r flask-app.zip . -x "*.git*"
+
+    # 8️⃣ Create GitHub Release
+    - name: Creando Release
+      id: create_release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: ${{ github.ref_name }}
+        release_name: "Release ${{ github.ref_name }}"
+        draft: false
+        prerelease: false
+
+    # 9️⃣ Upload zip asset to GitHub Release
+    - name: Subiendo Release Asset
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ./flask-app.zip
+        asset_name: flask-app.zip
+        asset_content_type: application/zip
+
+    # # 10️⃣ Copy image to remote host
     # - name: Copy Docker image to remote host
     #   uses: appleboy/scp-action@master
     #   with:
@@ -59,7 +91,7 @@ jobs:
     #     source: image.tar.gz
     #     target: /tmp
 
-    # # 8️⃣ Deploy on remote host
+    # # 11️⃣ Deploy on remote host
     # - name: Deploy on remote host
     #   uses: appleboy/ssh-action@master
     #   with:
@@ -71,6 +103,6 @@ jobs:
     #       docker tag project-flask:${{ env.VERSION }} project-flask:latest
     #       docker-compose -f /opt/project/infra/docker-compose.yml up -d
 
-    # # 9️⃣ Smoke test
+    # # 12️⃣ Smoke test
     # - name: Smoke test
     #   run: curl http://${{ secrets.SSH_HOST }}
