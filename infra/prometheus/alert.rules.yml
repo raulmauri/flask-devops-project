@@ -2,7 +2,7 @@ groups:
 - name: flask-alerts
   rules:
   - alert: FlaskAppDown
-    expr: up{job="flask-app"} == 0
+    expr: up{job="flask"} == 0
     for: 30s
     labels:
       severity: critical
