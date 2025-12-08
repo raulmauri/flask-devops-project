@@ -49,28 +49,28 @@ jobs:
     - name: Save Docker image
       run: docker save project-flask:${{ env.VERSION }} | gzip > image.tar.gz
 
-    # 7️⃣ Copy image to remote host
-    - name: Copy Docker image to remote host
-      uses: appleboy/scp-action@master
-      with:
-        host: ${{ secrets.SSH_HOST }}
-        username: ${{ secrets.SSH_USER }}
-        key: ${{ secrets.SSH_KEY }}
-        source: image.tar.gz
-        target: /tmp
+    # # 7️⃣ Copy image to remote host
+    # - name: Copy Docker image to remote host
+    #   uses: appleboy/scp-action@master
+    #   with:
+    #     host: ${{ secrets.SSH_HOST }}
+    #     username: ${{ secrets.SSH_USER }}
+    #     key: ${{ secrets.SSH_KEY }}
+    #     source: image.tar.gz
+    #     target: /tmp
 
-    # 8️⃣ Deploy on remote host
-    - name: Deploy on remote host
-      uses: appleboy/ssh-action@master
-      with:
-        host: ${{ secrets.SSH_HOST }}
-        username: ${{ secrets.SSH_USER }}
-        key: ${{ secrets.SSH_KEY }}
-        script: |
-          docker load < /tmp/image.tar.gz
-          docker tag project-flask:${{ env.VERSION }} project-flask:latest
-          docker-compose -f /opt/project/infra/docker-compose.yml up -d
+    # # 8️⃣ Deploy on remote host
+    # - name: Deploy on remote host
+    #   uses: appleboy/ssh-action@master
+    #   with:
+    #     host: ${{ secrets.SSH_HOST }}
+    #     username: ${{ secrets.SSH_USER }}
+    #     key: ${{ secrets.SSH_KEY }}
+    #     script: |
+    #       docker load < /tmp/image.tar.gz
+    #       docker tag project-flask:${{ env.VERSION }} project-flask:latest
+    #       docker-compose -f /opt/project/infra/docker-compose.yml up -d
 
-    # 9️⃣ Smoke test
-    - name: Smoke test
-      run: curl http://${{ secrets.SSH_HOST }}
+    # # 9️⃣ Smoke test
+    # - name: Smoke test
+    #   run: curl http://${{ secrets.SSH_HOST }}
