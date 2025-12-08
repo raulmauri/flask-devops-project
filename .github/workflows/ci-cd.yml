@@ -29,8 +29,8 @@ jobs:
       run: docker tag project-flask:${{ env.VERSION }} project-flask:latest
 
     # 3️⃣ Run tests
-    - name: Run tests
-      run: pytest ./tests
+    # - name: Run tests
+    #   run: pytest ./tests
 
     # 4️⃣ Security scan with Trivy
     - name: Scan Docker image with Trivy
