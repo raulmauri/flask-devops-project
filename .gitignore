@@ -1,0 +1,85 @@
+# =====================
+# Python
+# =====================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+.env
+.venv/
+venv/
+
+# =====================
+# Seguridad / secretos
+# =====================
+/secrets/
+/vault/
+*.pem
+*.key
+# =====================
+# Logs
+# =====================
+*.log
+logs/
+*.out
+
+# =====================
+# OS files
+# =====================
+.DS_Store
+Thumbs.db
+
+# =====================
+# Docker
+# =====================
+image.tar.gz
+*.tar
+
+# Docker compose override
+docker-compose.override.yml
+
+# =====================
+# GitHub Actions
+# =====================
+.github/workflows/*.log
+
+# =====================
+# IDEs / Editors
+# =====================
+.vscode/
+.idea/
+*.swp
+
+# =====================
+# Node (por si Grafana / frontend)
+# =====================
+node_modules/
+
+# =====================
+# Seguridad / secretos
+# =====================
+/secrets/
+/vault/
+*.pem
+*.key
+
+# =====================
+# Elasticsearch / Kibana data
+# =====================
+data/
+elasticsearch-data/
+grafana-data/
+
+# =====================
+# Prometheus
+# =====================
+prometheus/data/
+
+# --- Docker & Kubernetes ---
+# Ignorar configuraciones locales de override
+docker-compose.override.yml
+.docker/

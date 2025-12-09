@@ -99,7 +99,7 @@ El pipeline definido en GitHub Actions (.github/workflows/ci-cd.yml) realiza:
 ## Ejecución de proyecto
 ```bash
 cd infra/
-docker-compose up -d
+docker-compose up -d --build
 ```
 
 ## Ejecucion de pipeline
