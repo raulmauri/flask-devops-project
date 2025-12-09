@@ -4,7 +4,11 @@ services:
   app:
     image: project-flask:latest
     container_name: app
+    environment:
+      - PYTHONUNBUFFERED=1
     read_only: true
+    tmpfs:
+      - /tmp
     security_opt:
       - no-new-privileges:true
     restart: always
@@ -20,7 +24,11 @@ services:
   app2:
     image: project-flask:latest
     container_name: app2
+    environment:
+      - PYTHONUNBUFFERED=1
     read_only: true
+    tmpfs:
+      - /tmp
     security_opt:
       - no-new-privileges:true
     restart: always
@@ -63,6 +71,8 @@ services:
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
     ports:
       - "9200:9200"
     networks: [obs]
@@ -78,19 +88,16 @@ services:
     networks: [obs]
 
   filebeat:
-    #image: docker.elastic.co/beats/filebeat:8.11.1
     build:
       context: ./elk
       dockerfile: Dockerfile
     container_name: filebeat
     user: root
+    restart: always
     command: ["--strict.perms=false", "-e"]
     volumes:
-      #- ./elk/filebeat.yml:/usr/share/filebeat/filebeat.yml
-      #- ./elk/data_filebeat:/usr/share/filebeat/data_filebeat
-      - filebeat_data:/usr/share/filebeat/data_filebeat
-      - /var/lib/docker/containers:/var/lib/docker/containers:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - //var/lib/docker/containers:/var/lib/docker/containers:ro
+      - //var/run/docker.sock:/var/run/docker.sock:ro
     depends_on: [elasticsearch]
     networks: [obs]
 

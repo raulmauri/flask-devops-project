@@ -48,6 +48,7 @@ jobs:
     - name: Save image
       run: docker save project-flask:${{ github.sha }} | gzip > image.tar.gz
 
+    # se comento esta parte porque no se cuenta con ip publica para hacer el despliegue remoto
     # # Copiar la imagen al servidor remoto
     # - name: Copy to local host
     #   uses: appleboy/scp-action@master

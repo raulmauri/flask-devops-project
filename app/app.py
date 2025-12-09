@@ -20,6 +20,10 @@ def home():
     app.logger.info('Home endpoint accessed')
     return jsonify(message='Flask DevOps Project OK')
 
+@app.route('/health')
+def health():
+    return jsonify(status='healthy'), 200
+
 @app.route('/work')
 def work():
     REQUESTS.labels(endpoint='/work').inc()
