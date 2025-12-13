@@ -42,6 +42,8 @@
 
 **OBSERVABILIDAD Y MONITOREO** 
 
+Se implementó monitoreo con Prometheus recolectando métricas de la aplicación Flask y del host mediante node-exporter. Grafana se utilizó para visualización y Prometheus Rules para alertamiento automático ante caídas del servicio y sobrecarga de recursos.
+
 **Probamos Prometheus** *Verificamos  los targets* 
 
 ![](imagenes/Aspose.Words.f245f879-0bdc-47b8-ba9a-7962230a9cdc.012.jpeg)
@@ -90,7 +92,19 @@ Simulamos la caída de la app *docker compose restart prometheus*
 
 ![](imagenes/Aspose.Words.f245f879-0bdc-47b8-ba9a-7962230a9cdc.022.jpeg)
 
-Se implementó monitoreo con Prometheus recolectando métricas de la aplicación Flask y del host mediante node-exporter. Grafana se utilizó para visualización y Prometheus Rules para alertamiento automático ante caídas del servicio y sobrecarga de recursos. 
+*Creamos el DataView*
+![](imagenes/kibana1.png)
+
+*Verificamos que se estan generando logs*
+![](imagenes/kibana2.png)
+
+*Probamos Filtros (KQL)*
+![](imagenes/kibana3.png)
+
+*Creamos un dashboard*
+![](imagenes/kibana4.png)
+
+ 
 
 **SEGURIDAD EN DEVOPs** 
 
